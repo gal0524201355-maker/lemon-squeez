@@ -795,9 +795,7 @@ html.fit-open { overflow: hidden; }
           <p class="lead">ספרו בכמה מילים על העסק ומה אתם רוצים להשיג. נחזור אליכם תוך יום עסקים עם כיוון ראשוני, בלי עלות.</p>
           <a class="btn btn-primary" href="#fit" style="margin-top:22px">קבעו פגישה</a>
           <div class="contact-direct">
-            <div class="item"><span class="k">טלפון</span><span class="v ltr" id="phoneText">050-123-4567</span><button class="copy" type="button" data-copy="phone">העתקה</button></div>
-            <div class="item"><span class="k">וואטסאפ</span><a class="ltr" id="waLink" href="#" target="_blank" rel="noopener">פתיחת שיחה</a></div>
-            <div class="item"><span class="k">אימייל</span><span class="v ltr" id="mailText">hello@example.co.il</span><button class="copy" type="button" data-copy="email">העתקה</button></div>
+            <div class="item"><span class="k">אימייל</span><span class="v ltr" id="mailText">lemon.squeez.media@gmail.com</span><button class="copy" type="button" data-copy="email">העתקה</button></div>
           </div>
         </div>
         <form class="form" id="contactForm" novalidate>
@@ -806,7 +804,7 @@ html.fit-open { overflow: hidden; }
           <div class="field"><label for="biz">שם העסק או התחום</label><input id="biz" name="biz" type="text" autocomplete="organization"></div>
           <div class="field"><label for="msg">מה היעד?</label><textarea id="msg" name="msg" placeholder="למשל: להגדיל פניות חדשות ב-30% בחצי השנה הקרובה"></textarea></div>
           <button class="btn btn-primary" type="submit">הכינו את הפנייה</button>
-          <p class="form-note" id="formNote" role="status">הפנייה תופיע כאן, ואפשר לשלוח אותה במייל או בוואטסאפ.</p>
+          <p class="form-note" id="formNote" role="status">הפנייה תופיע כאן, ואפשר לשלוח אותה במייל.</p>
           <div class="form-out" id="formOut" hidden>
             <label for="outText" class="form-note" style="font-weight:600;color:var(--ink)">הפנייה שלכם</label>
             <textarea id="outText" readonly></textarea>
@@ -838,7 +836,7 @@ html.fit-open { overflow: hidden; }
 
 <script>
 /* עדכנו כאן את פרטי הקשר האמיתיים. */
-var CONFIG = { email: 'hello@example.co.il', phone: '050-123-4567', whatsapp: '972501234567' };
+var CONFIG = { email: 'lemon.squeez.media@gmail.com' };
 
 /* כתובת מערכת הלידים (Google Apps Script). משאירים ריק עד שמגדירים אותה. */
 var LEADS_ENDPOINT = 'https://script.google.com/macros/s/AKfycbzU_fpcodUBdHFzz-KY7klmY0H5EUM2QSCbkB-u2pnCHYQyIFY_E0OQO1b2r2c5AvHIXw/exec';
@@ -851,9 +849,7 @@ function sendLead(payload, onOk, onFail) {
 }
 
 (function () {
-  document.getElementById('phoneText').textContent = CONFIG.phone;
   document.getElementById('mailText').textContent = CONFIG.email;
-  document.getElementById('waLink').href = 'https://wa.me/' + CONFIG.whatsapp;
   if (LEADS_ENDPOINT) {
     document.querySelector('#contactForm button[type=submit]').textContent = 'שליחה';
     document.getElementById('formNote').textContent = 'הפרטים נשמרים אצלנו רק כדי לחזור אליכם.';
@@ -870,7 +866,7 @@ function sendLead(payload, onOk, onFail) {
     try { navigator.clipboard.writeText(text).then(done, fallback); } catch (e) { fallback(); }
   }
   document.querySelectorAll('[data-copy]').forEach(function (b) {
-    b.addEventListener('click', function () { copyText(b.getAttribute('data-copy') === 'phone' ? CONFIG.phone : CONFIG.email, b); });
+    b.addEventListener('click', function () { copyText(CONFIG.email, b); });
   });
 
   var form = document.getElementById('contactForm');
@@ -886,7 +882,7 @@ function sendLead(payload, onOk, onFail) {
       var sbtn = form.querySelector('button[type=submit]'); sbtn.disabled = true; note.textContent = 'שולחים...';
       sendLead({ source: 'טופס יצירת קשר', name: name, phone: phone, biz: form.biz.value.trim(), goal: form.msg.value.trim() },
         function () { note.textContent = 'הפנייה נשלחה. נחזור אליכם תוך יום עסקים.'; form.reset(); sbtn.disabled = false; },
-        function () { sbtn.disabled = false; note.textContent = 'לא הצלחנו לשלוח. אפשר ליצור קשר בטלפון או בוואטסאפ.'; });
+        function () { sbtn.disabled = false; note.textContent = 'לא הצלחנו לשלוח. אפשר לשלוח לנו מייל לכתובת ' + CONFIG.email + '.'; });
       return;
     }
     var body = 'שם: ' + name + '\nטלפון: ' + phone + '\nעסק: ' + form.biz.value.trim() + '\nיעד: ' + form.msg.value.trim();
@@ -1021,7 +1017,7 @@ function sendLead(payload, onOk, onFail) {
         });
         card.appendChild(dl); return card;
       },
-      LEADS_ENDPOINT ? 'לאן נוח לכם לשלוח אלינו את הפרטים? אפשר ישירות מכאן, בוואטסאפ או באימייל. הפרטים עוד לא נשלחו, והם יישמרו אצלנו רק כדי לחזור אליכם.' : 'לאן נוח לכם לשלוח אלינו את הפרטים? כדי שנחזור אליכם עם מועד לפגישה, שלחו לנו את התשובות בוואטסאפ או באימייל. הן עוד לא נשלחו לשום מקום.'
+      LEADS_ENDPOINT ? 'לאן נוח לכם לשלוח אלינו את הפרטים? אפשר ישירות מכאן או באימייל. הפרטים עוד לא נשלחו, והם יישמרו אצלנו רק כדי לחזור אליכם.' : 'לאן נוח לכם לשלוח אלינו את הפרטים? כדי שנחזור אליכם עם מועד לפגישה, שלחו לנו את התשובות באימייל. הן עוד לא נשלחו לשום מקום.'
     ];
   }
 
@@ -1051,8 +1047,6 @@ function sendLead(payload, onOk, onFail) {
     if (i >= S.length) {
       var acts = document.createElement('div'); acts.className = 'done-actions';
       var msg = buildMessage();
-      var wa = document.createElement('a'); wa.className = 'btn btn-primary'; wa.target = '_blank'; wa.rel = 'noopener'; wa.textContent = 'שליחה בוואטסאפ';
-      wa.href = 'https://wa.me/' + CONFIG.whatsapp + '?text=' + encodeURIComponent(msg);
       var cp = document.createElement('button'); cp.type = 'button'; cp.className = 'btn btn-secondary'; cp.textContent = 'העתקת התשובות';
       cp.addEventListener('click', function () {
         var ok = function () { var t = cp.textContent; cp.textContent = 'הועתק'; setTimeout(function () { cp.textContent = t; }, 1600); };
@@ -1062,7 +1056,6 @@ function sendLead(payload, onOk, onFail) {
       var ml = document.createElement('a'); ml.className = 'btn btn-secondary'; ml.textContent = 'שליחה באימייל';
       ml.href = 'mailto:' + CONFIG.email + '?subject=' + encodeURIComponent('בקשה לפגישה: ' + state.ans.name) + '&body=' + encodeURIComponent(msg);
       if (LEADS_ENDPOINT) {
-        wa.className = 'btn btn-secondary';
         var sd = document.createElement('button'); sd.type = 'button'; sd.className = 'btn btn-primary'; sd.textContent = 'שליחת הפרטים';
         sd.addEventListener('click', function () {
           sd.disabled = true; sd.textContent = 'שולחים...'; err.textContent = '';
@@ -1070,11 +1063,11 @@ function sendLead(payload, onOk, onFail) {
           S.forEach(function (q) { if (q.sum && state.ans[q.id] !== undefined) lead[q.id] = display(q); });
           sendLead(lead,
             function () { sd.textContent = 'הפרטים נשלחו'; err.textContent = 'תודה! נחזור אליכם בהקדם.'; },
-            function () { sd.disabled = false; sd.textContent = 'שליחת הפרטים'; err.textContent = 'לא הצלחנו לשלוח. אפשר לשלוח בוואטסאפ או באימייל.'; });
+            function () { sd.disabled = false; sd.textContent = 'שליחת הפרטים'; err.textContent = 'לא הצלחנו לשלוח. אפשר לשלוח באימייל.'; });
         });
         acts.appendChild(sd);
       }
-            acts.appendChild(wa); acts.appendChild(cp); acts.appendChild(ml); box.appendChild(acts);
+            acts.appendChild(cp); acts.appendChild(ml); box.appendChild(acts);
     } else if (s.kind === 'chips') {
       var wrap = document.createElement('div'); wrap.className = 'chips';
       s.options.forEach(function (o) {
