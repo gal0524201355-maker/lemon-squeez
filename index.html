@@ -840,10 +840,24 @@ html.fit-open { overflow: hidden; }
 /* עדכנו כאן את פרטי הקשר האמיתיים. */
 var CONFIG = { email: 'hello@example.co.il', phone: '050-123-4567', whatsapp: '972501234567' };
 
+/* כתובת מערכת הלידים (Google Apps Script). משאירים ריק עד שמגדירים אותה. */
+var LEADS_ENDPOINT = 'https://script.google.com/macros/s/AKfycbzU_fpcodUBdHFzz-KY7klmY0H5EUM2QSCbkB-u2pnCHYQyIFY_E0OQO1b2r2c5AvHIXw/exec';
+function sendLead(payload, onOk, onFail) {
+  if (!LEADS_ENDPOINT) { onFail(); return; }
+  fetch(LEADS_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) })
+    .then(function (r) { return r.json(); })
+    .then(function (j) { if (j && j.ok) onOk(); else onFail(); })
+    .catch(function () { onFail(); });
+}
+
 (function () {
   document.getElementById('phoneText').textContent = CONFIG.phone;
   document.getElementById('mailText').textContent = CONFIG.email;
   document.getElementById('waLink').href = 'https://wa.me/' + CONFIG.whatsapp;
+  if (LEADS_ENDPOINT) {
+    document.querySelector('#contactForm button[type=submit]').textContent = 'שליחה';
+    document.getElementById('formNote').textContent = 'הפרטים נשמרים אצלנו רק כדי לחזור אליכם.';
+  }
 
   function copyText(text, btn) {
     var done = function () { var t = btn.textContent; btn.textContent = 'הועתק'; setTimeout(function () { btn.textContent = t; }, 1600); };
@@ -868,6 +882,13 @@ var CONFIG = { email: 'hello@example.co.il', phone: '050-123-4567', whatsapp: '9
     e.preventDefault();
     var name = form.name.value.trim(), phone = form.phone.value.trim();
     if (!name || !phone) { note.textContent = 'נא למלא שם וטלפון כדי שנוכל לחזור אליכם.'; (name ? form.phone : form.name).focus(); return; }
+    if (LEADS_ENDPOINT) {
+      var sbtn = form.querySelector('button[type=submit]'); sbtn.disabled = true; note.textContent = 'שולחים...';
+      sendLead({ source: 'טופס יצירת קשר', name: name, phone: phone, biz: form.biz.value.trim(), goal: form.msg.value.trim() },
+        function () { note.textContent = 'הפנייה נשלחה. נחזור אליכם תוך יום עסקים.'; form.reset(); sbtn.disabled = false; },
+        function () { sbtn.disabled = false; note.textContent = 'לא הצלחנו לשלוח. אפשר ליצור קשר בטלפון או בוואטסאפ.'; });
+      return;
+    }
     var body = 'שם: ' + name + '\nטלפון: ' + phone + '\nעסק: ' + form.biz.value.trim() + '\nיעד: ' + form.msg.value.trim();
     outText.value = body;
     out.hidden = false;
@@ -1000,7 +1021,7 @@ var CONFIG = { email: 'hello@example.co.il', phone: '050-123-4567', whatsapp: '9
         });
         card.appendChild(dl); return card;
       },
-      'לאן נוח לכם לשלוח אלינו את הפרטים? כדי שנחזור אליכם עם מועד לפגישה, שלחו לנו את התשובות בוואטסאפ או באימייל. הן עוד לא נשלחו לשום מקום.'
+      LEADS_ENDPOINT ? 'לאן נוח לכם לשלוח אלינו את הפרטים? אפשר ישירות מכאן, בוואטסאפ או באימייל. הפרטים עוד לא נשלחו, והם יישמרו אצלנו רק כדי לחזור אליכם.' : 'לאן נוח לכם לשלוח אלינו את הפרטים? כדי שנחזור אליכם עם מועד לפגישה, שלחו לנו את התשובות בוואטסאפ או באימייל. הן עוד לא נשלחו לשום מקום.'
     ];
   }
 
@@ -1040,7 +1061,20 @@ var CONFIG = { email: 'hello@example.co.il', phone: '050-123-4567', whatsapp: '9
       });
       var ml = document.createElement('a'); ml.className = 'btn btn-secondary'; ml.textContent = 'שליחה באימייל';
       ml.href = 'mailto:' + CONFIG.email + '?subject=' + encodeURIComponent('בקשה לפגישה: ' + state.ans.name) + '&body=' + encodeURIComponent(msg);
-      acts.appendChild(wa); acts.appendChild(cp); acts.appendChild(ml); box.appendChild(acts);
+      if (LEADS_ENDPOINT) {
+        wa.className = 'btn btn-secondary';
+        var sd = document.createElement('button'); sd.type = 'button'; sd.className = 'btn btn-primary'; sd.textContent = 'שליחת הפרטים';
+        sd.addEventListener('click', function () {
+          sd.disabled = true; sd.textContent = 'שולחים...'; err.textContent = '';
+          var lead = { source: 'שאלון התאמה', fit: isGood() ? 'גבוהה' : 'לבדיקה בפגישה' };
+          S.forEach(function (q) { if (q.sum && state.ans[q.id] !== undefined) lead[q.id] = display(q); });
+          sendLead(lead,
+            function () { sd.textContent = 'הפרטים נשלחו'; err.textContent = 'תודה! נחזור אליכם בהקדם.'; },
+            function () { sd.disabled = false; sd.textContent = 'שליחת הפרטים'; err.textContent = 'לא הצלחנו לשלוח. אפשר לשלוח בוואטסאפ או באימייל.'; });
+        });
+        acts.appendChild(sd);
+      }
+            acts.appendChild(wa); acts.appendChild(cp); acts.appendChild(ml); box.appendChild(acts);
     } else if (s.kind === 'chips') {
       var wrap = document.createElement('div'); wrap.className = 'chips';
       s.options.forEach(function (o) {
