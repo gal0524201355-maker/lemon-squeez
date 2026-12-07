@@ -925,18 +925,20 @@ function sendLead(payload, onOk, onFail) {
 
   /* אפשר לערוך כאן את השאלות, האפשרויות והניסוחים. */
   var S = [
-    { id: 'start', kind: 'chips', bot: ['היי, אני הבוט של Lemon Squeeze.', 'לפני שקובעים פגישה, נשמח לשאול כמה שאלות קצרות ולבדוק שאנחנו מתאימים לכם.'],
-      options: [['go', 'בואו נתחיל']], sum: false },
-    { id: 'type', kind: 'chips', sum: 'סוג העסק', bot: ['איזה סוג עסק יש לכם?'], options: [
-      ['clinic', 'מרפאה או קליניקה'], ['office', 'משרד מקצועי'], ['trade', 'בעל מקצוע או שירותי בית'], ['consult', 'יועץ, מאמן או נותן שירות'], ['other', 'משהו אחר']] },
-    { id: 'channel', kind: 'chips', sum: 'איך לקוחות מגיעים', bot: ['מעולה.', 'איך לקוחות חדשים מגיעים אליכם בדרך כלל?'], options: [
-      ['inquiry', 'בפנייה: טלפון, וואטסאפ או טופס'], ['mixed', 'גם בפנייה וגם ברכישה ישירה'], ['direct', 'בעיקר ברכישה ישירה'], ['referral', 'בעיקר בהמלצות']] },
-    { id: 'platforms', kind: 'multi', sum: 'מפרסמים היום ב', bot: ['הבנתי.', 'איפה אתם מפרסמים היום? אפשר לבחור כמה.'], exclusive: 'none', options: [
-      ['google', 'גוגל ו-YouTube'], ['meta', 'פייסבוק ואינסטגרם'], ['tiktok', 'טיקטוק'], ['linkedin', 'לינקדאין'], ['native', 'Taboola או Outbrain'], ['chatgpt', 'ChatGPT'], ['none', 'עוד לא מפרסמים']] },
-    { id: 'pain', kind: 'chips', sum: 'מה מפריע', bot: ['תודה.', 'מה הכי מפריע לכם כרגע?'], options: [
-      ['volume', 'אין מספיק פניות'], ['quality', 'הפניות לא מתאימות'], ['closing', 'מעט פניות נסגרות'], ['unknown', 'לא יודעים מה עובד'], ['grow', 'רוצים להגדיל תוצאות קיימות']] },
-    { id: 'budget', kind: 'chips', sum: 'תקציב מודעות', bot: ['ושאלה אחרונה על הפרסום: מה תקציב המודעות החודשי שאתם מתכננים?', 'התקציב משולם ישירות לפלטפורמות ונפרד משכר הסוכנות. אפשר לענות בערך.'], options: [
-      ['low', 'עד ₪3,000'], ['mid', '₪3,000 עד ₪10,000'], ['high', '₪10,000 עד ₪30,000'], ['top', 'מעל ₪30,000'], ['undecided', 'עוד לא החלטתי']] },
+    { id: 'start', kind: 'chips', sum: false, bot: ['שלום! נעים מאוד!', 'הבוט שלנו ישמח לשאול אותך מספר שאלות להתאמה לשירותים שלנו.', 'זמן מילוי השאלון: כ-30 שניות. שנתחיל?'],
+      options: [['go', 'יאללה נתחיל']] },
+    { id: 'role', kind: 'chips', sum: 'תפקיד', bot: ['האם את\\ה הבעלים של החברה\\עסק?'], options: [
+      ['owner', 'אני הבעלים'], ['marketing', 'אני מנהל השיווק או מייצג את העסק']] },
+    { id: 'offer', kind: 'chips', sum: 'מוכרים', bot: ['האם אתם נותנים שירותים או מוכרים מוצרים?'], options: [
+      ['services', 'שירותים'], ['products', 'מוצרים']] },
+    { id: 'avg', kind: 'chips', sum: 'שווי ממוצע', bot: function (a) { return [a.offer === 'products' ? 'מה השווי הממוצע של המוצרים שאתם מוכרים?' : 'מה השווי הממוצע של השירותים שאתם מוכרים?']; }, options: [
+      ['1500', 'עד 1,500 ש"ח'], ['3000', 'עד 3,000 ש"ח'], ['5000', 'עד 5,000 ש"ח'], ['5000p', 'מעל 5,000 ש"ח']] },
+    { id: 'sales', kind: 'chips', sum: 'איש מכירות', bot: ['האם יש בעסק איש מכירות?'], options: [['yes', 'כן'], ['no', 'לא']] },
+    { id: 'adexp', kind: 'chips', sum: 'ניסיון בפרסום ממומן', bot: ['האם יש לכם ניסיון עם פרסום ממומן בדיגיטל?'], options: [['yes', 'כן'], ['no', 'לא']] },
+    { id: 'leads', kind: 'chips', sum: 'לידים בחודש', bot: ['כמה לידים תשאפו לקבל כל חודש?'], options: [
+      ['20', 'עד 20'], ['50', 'עד 50'], ['100', 'עד 100'], ['200', 'עד 200'], ['200p', 'מעל 200']] },
+    { id: 'budget', kind: 'chips', sum: 'תקציב פרסום', bot: ['מה תקציב הפרסום שלך?'], options: [
+      ['3000', 'עד 3,000'], ['5000', 'עד 5,000'], ['10000', 'עד 10,000'], ['20000', 'עד 20,000'], ['50000', 'עד 50,000'], ['50000p', 'מעל 50,000']] },
     { id: 'name', kind: 'text', sum: 'שם', bot: ['מעולה, כמעט סיימנו.', 'איך קוראים לכם?'], ph: 'שם מלא', label: 'שם מלא', ac: 'name' },
     { id: 'phone', kind: 'tel', sum: 'טלפון', bot: function (a) { return ['נעים להכיר, ' + a.name + '.', 'מה מספר הטלפון, כדי שנחזור אליכם?']; }, ph: 'מספר טלפון', label: 'מספר טלפון', ac: 'tel' },
     { id: 'biz', kind: 'text', sum: 'עסק', optional: true, empty: 'בלי שם עסק', bot: ['ואיך קוראים לעסק?'], ph: 'שם העסק', label: 'שם העסק', ac: 'organization' },
@@ -956,7 +958,7 @@ function sendLead(payload, onOk, onFail) {
     return a || s.empty || '';
   }
   function botMsgs(s) { return typeof s.bot === 'function' ? s.bot(state.ans) : s.bot; }
-  function isGood() { var a = state.ans; return a.type !== 'other' && (a.channel === 'inquiry' || a.channel === 'mixed') && a.budget !== 'low'; }
+  function isGood() { var a = state.ans; return a.offer === 'services' && a.budget !== '3000'; }
   function buildMessage() {
     var a = state.ans, lines = ['בקשה לקביעת פגישה, שאלון התאמה', ''];
     S.forEach(function (s) { if (s.sum) lines.push(s.sum + ': ' + display(s)); });
